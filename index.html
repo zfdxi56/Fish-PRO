@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 偽命師</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f8f4e8;
+      --muted: #c9c1d9;
+      --panel: rgba(16, 18, 36, 0.82);
+      --line: rgba(244, 220, 153, 0.35);
+      --gold: #f1c96b;
+      --teal: #66d0c7;
+      --rose: #e48caf;
+      --deep: #070914;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans TC", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(102, 208, 199, 0.22), transparent 28%),
+        radial-gradient(circle at 82% 22%, rgba(228, 140, 175, 0.20), transparent 28%),
+        radial-gradient(circle at 50% 110%, rgba(241, 201, 107, 0.16), transparent 34%),
+        linear-gradient(135deg, #070914 0%, #17142b 48%, #101f2b 100%);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 1px, transparent 1.6px),
+        radial-gradient(circle, rgba(241, 201, 107, 0.9) 0 1px, transparent 1.5px),
+        radial-gradient(circle, rgba(102, 208, 199, 0.85) 0 1px, transparent 1.4px);
+      background-size: 86px 86px, 131px 131px, 173px 173px;
+      background-position: 0 0, 24px 36px, 62px 12px;
+      opacity: 0.42;
+    }
+
+    main {
+      position: relative;
+      width: min(880px, 100%);
+      padding: 32px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(14px);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(32px, 7vw, 58px);
+      letter-spacing: 0;
+      color: var(--gold);
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .section-title {
+      display: block;
+      margin: 24px 0 10px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+      gap: 10px;
+    }
+
+    .choice {
+      min-height: 48px;
+      border: 1px solid rgba(201, 193, 217, 0.28);
+      border-radius: 8px;
+      padding: 11px 12px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .choice:hover {
+      transform: translateY(-1px);
+      border-color: rgba(241, 201, 107, 0.75);
+      background: rgba(241, 201, 107, 0.12);
+    }
+
+    .choice.is-selected {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(241, 201, 107, 0.24), rgba(102, 208, 199, 0.14));
+      box-shadow: 0 0 0 2px rgba(241, 201, 107, 0.14) inset;
+    }
+
+    #sentencePreview {
+      margin-top: 24px;
+      padding: 16px;
+      border: 1px solid rgba(241, 201, 107, 0.35);
+      border-radius: 8px;
+      background: rgba(241, 201, 107, 0.10);
+      color: var(--gold);
+      font-weight: 800;
+      line-height: 1.7;
+    }
+
+    #askButton {
+      width: 100%;
+      margin-top: 22px;
+      border: 0;
+      border-radius: 8px;
+      min-height: 54px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      color: #16111d;
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    #askButton:disabled {
+      cursor: wait;
+      opacity: 0.68;
+    }
+
+    #result {
+      margin-top: 22px;
+      min-height: 82px;
+      padding: 18px;
+      border: 1px solid rgba(102, 208, 199, 0.38);
+      border-radius: 8px;
+      background: rgba(3, 8, 18, 0.42);
+      color: var(--ink);
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 14px;
+      }
+
+      main {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>AI 偽命師</h1>
+    <p>點選名詞、動詞、地點，組成一句今日摸魚咒語，讓偽命師解讀你的上班氣場。</p>
+
+    <span class="section-title">名詞</span>
+    <div class="choice-grid" id="itemChoices">
+      <button class="choice is-selected" type="button" data-value="鍵盤">鍵盤</button>
+      <button class="choice" type="button" data-value="手指">手指</button>
+      <button class="choice" type="button" data-value="眼藥水">眼藥水</button>
+      <button class="choice" type="button" data-value="螺絲起子">螺絲起子</button>
+      <button class="choice" type="button" data-value="滑鼠">滑鼠</button>
+      <button class="choice" type="button" data-value="馬克杯">馬克杯</button>
+      <button class="choice" type="button" data-value="便條紙">便條紙</button>
+      <button class="choice" type="button" data-value="充電線">充電線</button>
+      <button class="choice" type="button" data-value="耳機">耳機</button>
+      <button class="choice" type="button" data-value="資料夾">資料夾</button>
+      <button class="choice" type="button" data-value="會議筆記">會議筆記</button>
+      <button class="choice" type="button" data-value="空白報表">空白報表</button>
+    </div>
+
+    <span class="section-title">動詞</span>
+    <div class="choice-grid" id="verbChoices">
+      <button class="choice is-selected" type="button" data-value="拿著">拿著</button>
+      <button class="choice" type="button" data-value="喝著">喝著</button>
+      <button class="choice" type="button" data-value="眨著">眨著</button>
+      <button class="choice" type="button" data-value="敲著">敲著</button>
+      <button class="choice" type="button" data-value="假裝研究">假裝研究</button>
+      <button class="choice" type="button" data-value="偷偷整理">偷偷整理</button>
+      <button class="choice" type="button" data-value="靈魂同步">靈魂同步</button>
+      <button class="choice" type="button" data-value="低調召喚">低調召喚</button>
+    </div>
+
+    <span class="section-title">地點</span>
+    <div class="choice-grid" id="placeChoices">
+      <button class="choice is-selected" type="button" data-value="今日運勢的星盤裡">今日運勢的星盤裡</button>
+      <button class="choice" type="button" data-value="辦公室氣場中央">辦公室氣場中央</button>
+      <button class="choice" type="button" data-value="摸魚方位的東北角">摸魚方位的東北角</button>
+      <button class="choice" type="button" data-value="開會生存率邊緣">開會生存率邊緣</button>
+      <button class="choice" type="button" data-value="茶水間星雲">茶水間星雲</button>
+      <button class="choice" type="button" data-value="報表黑洞旁邊">報表黑洞旁邊</button>
+      <button class="choice" type="button" data-value="主管視線死角">主管視線死角</button>
+      <button class="choice" type="button" data-value="待辦清單結界">待辦清單結界</button>
+    </div>
+
+    <div id="sentencePreview">今日咒語：拿著鍵盤，在今日運勢的星盤裡。</div>
+
+    <button id="askButton">召喚星空摸魚占卜</button>
+
+    <div id="result">星空解讀會出現在這裡。</div>
+  </main>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw5qaxijEvsG73Zqcq9jJC5E-OgH6Dr5h-XXzVp8ZBNjy3wtCWeufUDKp11flzHMpvDng/exec';
+
+    const askButton = document.querySelector('#askButton');
+    const resultBox = document.querySelector('#result');
+    const sentencePreview = document.querySelector('#sentencePreview');
+
+    function setupChoiceGroup(groupId) {
+      const group = document.querySelector(groupId);
+
+      group.addEventListener('click', (event) => {
+        const button = event.target.closest('.choice');
+
+        if (!button) {
+          return;
+        }
+
+        group.querySelectorAll('.choice').forEach((choice) => {
+          choice.classList.remove('is-selected');
+        });
+
+        button.classList.add('is-selected');
+        updateSentencePreview();
+      });
+    }
+
+    function getSelectedValue(groupId) {
+      return document.querySelector(groupId + ' .is-selected').dataset.value;
+    }
+
+    function makeSentence() {
+      const item = getSelectedValue('#itemChoices');
+      const verb = getSelectedValue('#verbChoices');
+      const place = getSelectedValue('#placeChoices');
+
+      return {
+        item,
+        verb,
+        place,
+        text: verb + item + '，在' + place + '。'
+      };
+    }
+
+    function updateSentencePreview() {
+      sentencePreview.textContent = '今日咒語：' + makeSentence().text;
+    }
+
+    function askByJsonp(tool, question) {
+      return new Promise((resolve, reject) => {
+        const callbackName = 'fishFortuneCallback_' + Date.now();
+        const script = document.createElement('script');
+        const url = new URL(API_URL);
+
+        url.searchParams.set('tool', tool);
+        url.searchParams.set('question', question);
+        url.searchParams.set('callback', callbackName);
+
+        window[callbackName] = (data) => {
+          resolve(data);
+          script.remove();
+          delete window[callbackName];
+        };
+
+        script.onerror = () => {
+          reject(new Error('連不到 Apps Script，請確認網址和部署權限'));
+          script.remove();
+          delete window[callbackName];
+        };
+
+        script.src = url.toString();
+        document.body.appendChild(script);
+      });
+    }
+
+    setupChoiceGroup('#itemChoices');
+    setupChoiceGroup('#verbChoices');
+    setupChoiceGroup('#placeChoices');
+    updateSentencePreview();
+
+    askButton.addEventListener('click', async () => {
+      const sentence = makeSentence();
+      const toolForSheet = sentence.item + '｜' + sentence.verb + '｜' + sentence.place;
+      const questionForAi = '請用神秘星空命理風格，依照這句摸魚咒語推測：「' + sentence.text + '」請回覆一段純娛樂的上班摸魚解讀。';
+
+      askButton.disabled = true;
+      askButton.textContent = '星象排列中...';
+      resultBox.textContent = '偽命師正在觀測你的摸魚星軌...';
+
+      try {
+        const data = await askByJsonp(toolForSheet, questionForAi);
+
+        if (!data.ok) {
+          throw new Error(data.error || '發生未知錯誤');
+        }
+
+        resultBox.textContent = data.reply;
+      } catch (error) {
+        resultBox.textContent = '出錯了：' + error.message;
+      }
+
+      askButton.disabled = false;
+      askButton.textContent = '召喚星空摸魚占卜';
+    });
+  </script>
+</body>
+</html>
