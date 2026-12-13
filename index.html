@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 偽命師</title>
+  <title>AI 鹹魚偽命師</title>
   <style>
     :root {
       color-scheme: dark;
@@ -40,6 +40,7 @@
       content: "";
       position: fixed;
       inset: 0;
+      z-index: 0;
       pointer-events: none;
       background-image:
         radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 1px, transparent 1.6px),
@@ -48,10 +49,37 @@
       background-size: 86px 86px, 131px 131px, 173px 173px;
       background-position: 0 0, 24px 36px, 62px 12px;
       opacity: 0.42;
+      animation: star-twinkle 4s ease-in-out infinite alternate;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1.2px, transparent 1.8px),
+        radial-gradient(circle, rgba(228, 140, 175, 0.9) 0 1px, transparent 1.6px);
+      background-size: 197px 197px, 257px 257px;
+      background-position: 83px 47px, 132px 104px;
+      opacity: 0.28;
+      animation: star-twinkle 3s ease-in-out 1s infinite alternate-reverse;
+    }
+
+    @keyframes star-twinkle {
+      from {
+        opacity: 0.16;
+      }
+
+      to {
+        opacity: 0.72;
+      }
     }
 
     main {
       position: relative;
+      z-index: 1;
       width: min(880px, 100%);
       padding: 32px;
       border: 1px solid var(--line);
@@ -163,12 +191,19 @@
         padding: 22px;
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      body::before,
+      body::after {
+        animation: none;
+      }
+    }
   </style>
 </head>
 <body>
   <main>
-    <h1>AI 偽命師</h1>
-    <p>點選名詞、動詞、地點，組成一句今日摸魚咒語，讓偽命師解讀你的上班氣場。</p>
+    <h1>AI 鹹魚偽命師</h1>
+    <p>點選名詞、動詞、地點，組成今日摸魚咒語。讓鹹魚偽命師替你解讀上班氣場：人還在公司，靈魂早已躺平打滾。</p>
 
     <span class="section-title">名詞</span>
     <div class="choice-grid" id="itemChoices">
@@ -212,9 +247,9 @@
 
     <div id="sentencePreview">今日咒語：拿著鍵盤，在今日運勢的星盤裡。</div>
 
-    <button id="askButton">召喚星空摸魚占卜</button>
+    <button id="askButton">召喚鹹魚社畜占卜</button>
 
-    <div id="result">星空解讀會出現在這裡。</div>
+    <div id="result">你的職場頹喪運勢，將在這裡鹹魚翻身（或繼續躺平）。</div>
   </main>
 
   <script>
@@ -264,13 +299,12 @@
       sentencePreview.textContent = '今日咒語：' + makeSentence().text;
     }
 
-    function askByJsonp(tool, question) {
+    function askByJsonp(question) {
       return new Promise((resolve, reject) => {
         const callbackName = 'fishFortuneCallback_' + Date.now();
         const script = document.createElement('script');
         const url = new URL(API_URL);
 
-        url.searchParams.set('tool', tool);
         url.searchParams.set('question', question);
         url.searchParams.set('callback', callbackName);
 
@@ -298,15 +332,14 @@
 
     askButton.addEventListener('click', async () => {
       const sentence = makeSentence();
-      const toolForSheet = sentence.item + '｜' + sentence.verb + '｜' + sentence.place;
-      const questionForAi = '請用神秘星空命理風格，依照這句摸魚咒語推測：「' + sentence.text + '」請回覆一段純娛樂的上班摸魚解讀。';
+      const questionForAi = '請用神秘又厭世的鹹魚偽命師口吻，依照這句摸魚咒語寫一篇約 250 至 350 個中文字的完整解讀：「' + sentence.text + '」。內容分成「星象診斷」、「社畜今日預言」和「躺平保命指南」三段，具體呼應咒語中的物品、動作與地點。風格要像在職場打滾多年、電量只剩 1% 的社會人：頹喪、耍廢、想下班但還得假裝在線；可以寫靈魂打卡下班、開會時內心原地打滾、待辦清單像永遠打不完的副本等荒謬情境，帶點自嘲和惡搞但不要人身攻擊。建議也要符合鹹魚求生哲學，例如先喝水、先喘口氣、把大任務切成小塊慢慢苟。最後提醒這是純娛樂占卜，不是真的預測。請只回覆解讀正文，不要重述指令。';
 
       askButton.disabled = true;
       askButton.textContent = '星象排列中...';
       resultBox.textContent = '偽命師正在觀測你的摸魚星軌...';
 
       try {
-        const data = await askByJsonp(toolForSheet, questionForAi);
+        const data = await askByJsonp(questionForAi);
 
         if (!data.ok) {
           throw new Error(data.error || '發生未知錯誤');
@@ -318,7 +351,7 @@
       }
 
       askButton.disabled = false;
-      askButton.textContent = '召喚星空摸魚占卜';
+      askButton.textContent = '召喚鹹魚社畜占卜';
     });
   </script>
 </body>
