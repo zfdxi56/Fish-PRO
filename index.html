@@ -36,44 +36,29 @@
       padding: 24px;
     }
 
-    body::before {
-      content: "";
+    .starfield {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      background-image:
-        radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 1px, transparent 1.6px),
-        radial-gradient(circle, rgba(241, 201, 107, 0.9) 0 1px, transparent 1.5px),
-        radial-gradient(circle, rgba(102, 208, 199, 0.85) 0 1px, transparent 1.4px);
-      background-size: 86px 86px, 131px 131px, 173px 173px;
-      background-position: 0 0, 24px 36px, 62px 12px;
-      opacity: 0.42;
-      animation: star-twinkle 4s ease-in-out infinite alternate;
     }
 
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background-image:
-        radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1.2px, transparent 1.8px),
-        radial-gradient(circle, rgba(228, 140, 175, 0.9) 0 1px, transparent 1.6px);
-      background-size: 197px 197px, 257px 257px;
-      background-position: 83px 47px, 132px 104px;
-      opacity: 0.28;
-      animation: star-twinkle 3s ease-in-out 1s infinite alternate-reverse;
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.22;
+      animation: star-twinkle var(--twinkle-duration) ease-in-out var(--twinkle-delay) infinite alternate;
     }
 
     @keyframes star-twinkle {
       from {
-        opacity: 0.16;
+        opacity: 0.12;
+        transform: scale(0.65);
       }
 
       to {
-        opacity: 0.72;
+        opacity: 0.95;
+        transform: scale(1.35);
       }
     }
 
@@ -140,6 +125,22 @@
       box-shadow: 0 0 0 2px rgba(241, 201, 107, 0.14) inset;
     }
 
+    #shuffleChoices {
+      margin-top: 16px;
+      border: 1px solid rgba(102, 208, 199, 0.5);
+      border-radius: 8px;
+      padding: 10px 14px;
+      background: rgba(102, 208, 199, 0.1);
+      color: var(--teal);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #shuffleChoices:hover {
+      background: rgba(102, 208, 199, 0.2);
+    }
+
     #sentencePreview {
       margin-top: 24px;
       padding: 16px;
@@ -193,59 +194,30 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      body::before,
-      body::after {
+      .star {
         animation: none;
       }
     }
   </style>
 </head>
 <body>
+  <div class="starfield" aria-hidden="true"></div>
   <main>
     <h1>AI 鹹魚偽命師</h1>
     <p>點選名詞、動詞、地點，組成今日摸魚咒語。讓鹹魚偽命師替你解讀上班氣場：人還在公司，靈魂早已躺平打滾。</p>
 
     <span class="section-title">名詞</span>
-    <div class="choice-grid" id="itemChoices">
-      <button class="choice is-selected" type="button" data-value="鍵盤">鍵盤</button>
-      <button class="choice" type="button" data-value="手指">手指</button>
-      <button class="choice" type="button" data-value="眼藥水">眼藥水</button>
-      <button class="choice" type="button" data-value="螺絲起子">螺絲起子</button>
-      <button class="choice" type="button" data-value="滑鼠">滑鼠</button>
-      <button class="choice" type="button" data-value="馬克杯">馬克杯</button>
-      <button class="choice" type="button" data-value="便條紙">便條紙</button>
-      <button class="choice" type="button" data-value="充電線">充電線</button>
-      <button class="choice" type="button" data-value="耳機">耳機</button>
-      <button class="choice" type="button" data-value="資料夾">資料夾</button>
-      <button class="choice" type="button" data-value="會議筆記">會議筆記</button>
-      <button class="choice" type="button" data-value="空白報表">空白報表</button>
-    </div>
+    <div class="choice-grid" id="itemChoices"></div>
 
     <span class="section-title">動詞</span>
-    <div class="choice-grid" id="verbChoices">
-      <button class="choice is-selected" type="button" data-value="拿著">拿著</button>
-      <button class="choice" type="button" data-value="喝著">喝著</button>
-      <button class="choice" type="button" data-value="眨著">眨著</button>
-      <button class="choice" type="button" data-value="敲著">敲著</button>
-      <button class="choice" type="button" data-value="假裝研究">假裝研究</button>
-      <button class="choice" type="button" data-value="偷偷整理">偷偷整理</button>
-      <button class="choice" type="button" data-value="靈魂同步">靈魂同步</button>
-      <button class="choice" type="button" data-value="低調召喚">低調召喚</button>
-    </div>
+    <div class="choice-grid" id="verbChoices"></div>
 
     <span class="section-title">地點</span>
-    <div class="choice-grid" id="placeChoices">
-      <button class="choice is-selected" type="button" data-value="今日運勢的星盤裡">今日運勢的星盤裡</button>
-      <button class="choice" type="button" data-value="辦公室氣場中央">辦公室氣場中央</button>
-      <button class="choice" type="button" data-value="摸魚方位的東北角">摸魚方位的東北角</button>
-      <button class="choice" type="button" data-value="開會生存率邊緣">開會生存率邊緣</button>
-      <button class="choice" type="button" data-value="茶水間星雲">茶水間星雲</button>
-      <button class="choice" type="button" data-value="報表黑洞旁邊">報表黑洞旁邊</button>
-      <button class="choice" type="button" data-value="主管視線死角">主管視線死角</button>
-      <button class="choice" type="button" data-value="待辦清單結界">待辦清單結界</button>
-    </div>
+    <div class="choice-grid" id="placeChoices"></div>
 
-    <div id="sentencePreview">今日咒語：拿著鍵盤，在今日運勢的星盤裡。</div>
+    <button id="shuffleChoices" type="button">換一批新素材</button>
+
+    <div id="sentencePreview"></div>
 
     <button id="askButton">召喚鹹魚社畜占卜</button>
 
@@ -258,6 +230,103 @@
     const askButton = document.querySelector('#askButton');
     const resultBox = document.querySelector('#result');
     const sentencePreview = document.querySelector('#sentencePreview');
+    const shuffleChoicesButton = document.querySelector('#shuffleChoices');
+    const starfield = document.querySelector('.starfield');
+
+    const choiceGroups = [
+      {
+        id: '#itemChoices',
+        count: 12,
+        values: [
+          '鍵盤', '手指', '眼藥水', '螺絲起子', '滑鼠', '馬克杯', '便條紙', '充電線',
+          '耳機', '資料夾', '會議筆記', '空白報表', '識別證', '半冷咖啡', '皺掉的便當',
+          '離職草稿', '待辦清單', '最後一格電量', '加班申請單', '過期餅乾', '主管訊息',
+          '打卡鐘', '週一的靈魂', '薪水通知'
+        ]
+      },
+      {
+        id: '#verbChoices',
+        count: 8,
+        values: [
+          '拿著', '喝著', '眨著', '敲著', '假裝研究', '偷偷整理', '靈魂同步', '低調召喚',
+          '盯著發呆', '拖延到極限', '假裝很忙', '原地打滾', '努力放空', '緩慢挪動',
+          '嘆氣並接受', '把責任推給明天', '打開又關掉', '表面點頭'
+        ]
+      },
+      {
+        id: '#placeChoices',
+        count: 8,
+        values: [
+          '今日運勢的星盤裡', '辦公室氣場中央', '摸魚方位的東北角', '開會生存率邊緣',
+          '茶水間星雲', '報表黑洞旁邊', '主管視線死角', '待辦清單結界',
+          '打卡鐘的下班方向', '公司 Wi-Fi 訊號最弱處', '影印機旁的避難角落',
+          '午休最後三分鐘', '靈魂已離線的座位上', '薪水消失的平行宇宙',
+          '永遠排不到的電梯裡', '週五下午的時間裂縫', '會議室逃生出口旁',
+          '公司冰箱的未知角落'
+        ]
+      }
+    ];
+
+    function shuffle(values) {
+      const shuffled = [...values];
+
+      for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+      }
+
+      return shuffled;
+    }
+
+    function getDisplayedValues(groupElement) {
+      return Array.from(groupElement.querySelectorAll('.choice'), (button) => button.dataset.value);
+    }
+
+    function renderChoiceGroup(groupConfig) {
+      const group = document.querySelector(groupConfig.id);
+      const previousValues = getDisplayedValues(group).sort();
+      let nextValues;
+
+      do {
+        nextValues = shuffle(groupConfig.values).slice(0, groupConfig.count);
+      } while (nextValues.slice().sort().join('|') === previousValues.join('|'));
+
+      group.textContent = '';
+      nextValues.forEach((value, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = index === 0 ? 'choice is-selected' : 'choice';
+        button.dataset.value = value;
+        button.textContent = value;
+        group.appendChild(button);
+      });
+    }
+
+    function renderRandomChoices() {
+      choiceGroups.forEach(renderChoiceGroup);
+      updateSentencePreview();
+    }
+
+    function createRandomStars() {
+      const colors = ['#ffffff', '#f1c96b', '#66d0c7', '#e48caf'];
+
+      for (let index = 0; index < 110; index += 1) {
+        const star = document.createElement('span');
+        const size = Math.random() * 2 + 1;
+        const duration = Math.random() * 4 + 1.5;
+
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        star.style.boxShadow = '0 0 ' + (size * 3) + 'px ' + star.style.backgroundColor;
+        star.style.setProperty('--twinkle-duration', duration + 's');
+        star.style.setProperty('--twinkle-delay', -Math.random() * duration + 's');
+        starfield.appendChild(star);
+      }
+    }
 
     function setupChoiceGroup(groupId) {
       const group = document.querySelector(groupId);
@@ -325,10 +394,10 @@
       });
     }
 
-    setupChoiceGroup('#itemChoices');
-    setupChoiceGroup('#verbChoices');
-    setupChoiceGroup('#placeChoices');
-    updateSentencePreview();
+    createRandomStars();
+    renderRandomChoices();
+    choiceGroups.forEach((group) => setupChoiceGroup(group.id));
+    shuffleChoicesButton.addEventListener('click', renderRandomChoices);
 
     askButton.addEventListener('click', async () => {
       const sentence = makeSentence();
