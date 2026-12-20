@@ -121,6 +121,18 @@
       gap: 10px;
     }
 
+    #placeChoices {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    #placeChoices .choice {
+      width: auto;
+      min-height: 44px;
+      white-space: nowrap;
+      padding-inline: 14px;
+    }
+
     .choice {
       min-height: 48px;
       border: 1px solid rgba(201, 193, 217, 0.28);
@@ -146,45 +158,76 @@
       box-shadow: 0 0 0 2px rgba(241, 201, 107, 0.14) inset;
     }
 
-    #shuffleChoices {
-      margin-top: 16px;
-      border: 1px solid rgba(102, 208, 199, 0.5);
-      border-radius: 8px;
-      padding: 10px 14px;
-      background: rgba(102, 208, 199, 0.1);
-      color: var(--teal);
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    #shuffleChoices:hover {
-      background: rgba(102, 208, 199, 0.2);
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+      padding: 12px 14px;
+      border: 1px solid rgba(243, 200, 123, 0.30);
+      border-radius: 12px;
+      background: rgba(26, 22, 20, 0.80);
     }
 
     #sentencePreview {
-      margin-top: 24px;
-      padding: 16px;
-      border: 1px solid rgba(241, 201, 107, 0.35);
-      border-radius: 8px;
-      background: rgba(241, 201, 107, 0.10);
-      color: var(--gold);
+      min-width: 0;
+      color: rgba(248, 244, 232, 0.92);
       font-weight: 800;
-      line-height: 1.7;
+      line-height: 1.55;
+    }
+
+    #sentencePreview strong {
+      color: #f3c87b;
+    }
+
+    .preview-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .compact-action {
+      min-height: 38px;
+      border: 1px solid rgba(102, 208, 199, 0.55);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: rgba(102, 208, 199, 0.10);
+      color: var(--teal);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .compact-action:hover {
+      border-color: rgba(102, 208, 199, 0.9);
+      background: rgba(102, 208, 199, 0.18);
     }
 
     #askButton {
       width: 100%;
-      margin-top: 22px;
+      margin-top: 14px;
       border: 0;
-      border-radius: 8px;
-      min-height: 54px;
-      padding: 14px 16px;
+      border-radius: 12px;
+      min-height: 44px;
+      padding: 12px 16px;
       background: linear-gradient(135deg, var(--gold), var(--rose));
-      color: #16111d;
+      color: #111827;
       font: inherit;
-      font-weight: 900;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      box-shadow: 0 10px 24px rgba(241, 201, 107, 0.15);
       cursor: pointer;
+      transition: filter 0.18s ease;
+    }
+
+    #askButton:hover {
+      filter: brightness(1.05);
     }
 
     #askButton:disabled {
@@ -274,6 +317,25 @@
       main {
         padding: 22px;
       }
+
+      .preview-bar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .preview-actions {
+        width: 100%;
+      }
+
+      .compact-action {
+        flex: 1;
+      }
+
+      #placeChoices .choice {
+        flex: 1 1 140px;
+        white-space: normal;
+        text-align: center;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -298,9 +360,13 @@
     <span class="section-title">地點</span>
     <div class="choice-grid" id="placeChoices"></div>
 
-    <button id="shuffleChoices" type="button">換一批新素材</button>
-
-    <div id="sentencePreview"></div>
+    <div class="preview-bar">
+      <div id="sentencePreview"></div>
+      <div class="preview-actions">
+        <button class="compact-action" id="randomChoice" type="button">🎲 隨機選</button>
+        <button class="compact-action" id="shuffleChoices" type="button">↻ 換一批新素材</button>
+      </div>
+    </div>
 
     <button id="askButton">召喚鹹魚社畜占卜</button>
 
@@ -314,6 +380,7 @@
     const resultBox = document.querySelector('#result');
     const sentencePreview = document.querySelector('#sentencePreview');
     const shuffleChoicesButton = document.querySelector('#shuffleChoices');
+    const randomChoiceButton = document.querySelector('#randomChoice');
     const starfield = document.querySelector('.starfield');
 
     const choiceGroups = [
@@ -448,7 +515,28 @@
     }
 
     function updateSentencePreview() {
-      sentencePreview.textContent = '今日咒語：' + makeSentence().text;
+      sentencePreview.replaceChildren();
+
+      const label = document.createElement('span');
+      label.textContent = '今日咒語：';
+      const phrase = document.createElement('strong');
+      phrase.textContent = makeSentence().text;
+
+      sentencePreview.append(label, phrase);
+    }
+
+    function randomizeCurrentChoices() {
+      choiceGroups.forEach((groupConfig) => {
+        const choices = Array.from(document.querySelectorAll(groupConfig.id + ' .choice'));
+
+        choices.forEach((choice) => choice.classList.remove('is-selected'));
+        const randomChoice = choices[Math.floor(Math.random() * choices.length)];
+        if (randomChoice) {
+          randomChoice.classList.add('is-selected');
+        }
+      });
+
+      updateSentencePreview();
     }
 
     function askByJsonp(question) {
@@ -626,14 +714,15 @@
     renderRandomChoices();
     choiceGroups.forEach((group) => setupChoiceGroup(group.id));
     shuffleChoicesButton.addEventListener('click', renderRandomChoices);
+    randomChoiceButton.addEventListener('click', randomizeCurrentChoices);
 
     askButton.addEventListener('click', async () => {
       const sentence = makeSentence();
       const questionForAi = '請用神秘又厭世的鹹魚偽命師口吻，依照這句摸魚咒語寫一篇約 250 至 350 個中文字的完整解讀：「' + sentence.text + '」。內容分成「星象診斷」、「社畜今日預言」和「躺平保命指南」三段，具體呼應咒語中的物品、動作與地點。風格要像在職場打滾多年、電量只剩 1% 的社會人：頹喪、耍廢、想下班但還得假裝在線；可以寫靈魂打卡下班、開會時內心原地打滾、待辦清單像永遠打不完的副本等荒謬情境，帶點自嘲和惡搞但不要人身攻擊。建議也要符合鹹魚求生哲學，例如先喝水、先喘口氣、把大任務切成小塊慢慢苟。躺平保命指南請使用「策略一：」、「策略二：」、「策略三：」三個獨立段落。小標題請使用「星象診斷：」、「社畜今日預言：」、「躺平保命指南：」格式。可用 **粗體** 強調重點。最後提醒這是純娛樂占卜，不是真的預測。請只回覆解讀正文，不要重述指令。';
 
       askButton.disabled = true;
-      askButton.textContent = '星象排列中...';
-      resultBox.textContent = '偽命師正在觀測你的摸魚星軌...';
+      askButton.textContent = '正在感應你的社畜磁場...';
+      renderFortune('偽命師正在觀測你的摸魚星軌...');
 
       try {
         const data = await askByJsonp(questionForAi);
