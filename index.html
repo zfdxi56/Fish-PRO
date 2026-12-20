@@ -122,15 +122,16 @@
     }
 
     #placeChoices {
-      display: flex;
-      flex-wrap: wrap;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     #placeChoices .choice {
-      width: auto;
       min-height: 44px;
-      white-space: nowrap;
-      padding-inline: 14px;
+      height: 100%;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
     }
 
     .choice {
@@ -332,9 +333,11 @@
       }
 
       #placeChoices .choice {
-        flex: 1 1 140px;
-        white-space: normal;
-        text-align: center;
+        min-height: 44px;
+      }
+
+      #placeChoices {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
@@ -349,12 +352,12 @@
   <div class="starfield" aria-hidden="true"></div>
   <main>
     <h1>AI 鹹魚偽命師</h1>
-    <p>點選名詞、動詞、地點，組成今日摸魚咒語。讓鹹魚偽命師替你解讀上班氣場：人還在公司，靈魂早已躺平打滾。</p>
+    <p>挑選社畜道具、摸魚姿勢與神秘地點，組成今日摸魚咒語。讓鹹魚偽命師替你解讀上班氣場：人還在公司，靈魂早已躺平打滾。</p>
 
-    <span class="section-title">名詞</span>
+    <span class="section-title">社畜神器</span>
     <div class="choice-grid" id="itemChoices"></div>
 
-    <span class="section-title">動詞</span>
+    <span class="section-title">躺平招式</span>
     <div class="choice-grid" id="verbChoices"></div>
 
     <span class="section-title">地點</span>
