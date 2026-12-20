@@ -47,14 +47,79 @@
       min-height: 100vh;
       font-family: "Zen Maru Gothic", "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
       background:
-        radial-gradient(circle at 18% 18%, rgba(102, 208, 199, 0.22), transparent 28%),
-        radial-gradient(circle at 82% 22%, rgba(228, 140, 175, 0.20), transparent 28%),
-        radial-gradient(circle at 50% 110%, rgba(241, 201, 107, 0.16), transparent 34%),
-        linear-gradient(135deg, #070914 0%, #17142b 48%, #101f2b 100%);
+        radial-gradient(ellipse at 12% 20%, rgba(178, 115, 225, 0.24), transparent 31%),
+        radial-gradient(ellipse at 82% 18%, rgba(228, 140, 175, 0.20), transparent 28%),
+        radial-gradient(ellipse at 58% 78%, rgba(112, 92, 199, 0.24), transparent 34%),
+        radial-gradient(circle at 76% 72%, rgba(241, 201, 107, 0.08), transparent 18%),
+        linear-gradient(125deg, #090716 0%, #17102f 24%, #3b1c54 48%, #25143a 68%, #0b1328 100%);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 180% 180%;
+      animation: nebula-gradient 16s ease-in-out infinite alternate;
       color: var(--ink);
       display: grid;
       place-items: center;
       padding: 24px;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: 50%;
+      filter: blur(18px);
+      opacity: 0.9;
+    }
+
+    body::before {
+      width: 720px;
+      height: 520px;
+      left: -220px;
+      top: 18%;
+      background:
+        radial-gradient(ellipse at 35% 45%, rgba(196, 144, 255, 0.42), transparent 36%),
+        radial-gradient(ellipse at 58% 55%, rgba(126, 91, 201, 0.34), transparent 46%),
+        linear-gradient(135deg, rgba(231, 166, 199, 0.20), rgba(109, 74, 184, 0.16) 58%, transparent 82%);
+      transform: rotate(-18deg);
+      animation: nebula-drift 18s ease-in-out infinite alternate;
+    }
+
+    body::after {
+      width: 820px;
+      height: 620px;
+      right: -300px;
+      bottom: -230px;
+      background:
+        radial-gradient(ellipse at 42% 48%, rgba(170, 104, 226, 0.38), transparent 38%),
+        radial-gradient(ellipse at 62% 38%, rgba(236, 153, 190, 0.24), transparent 42%),
+        linear-gradient(145deg, transparent 12%, rgba(94, 112, 208, 0.28) 46%, rgba(218, 145, 198, 0.18) 72%, transparent 88%);
+      transform: rotate(12deg);
+      animation: nebula-drift 22s ease-in-out -6s infinite alternate-reverse;
+    }
+
+    @keyframes nebula-gradient {
+      0% {
+        background-position: 0% 0%;
+      }
+
+      50% {
+        background-position: 42% 58%;
+      }
+
+      100% {
+        background-position: 100% 100%;
+      }
+    }
+
+    @keyframes nebula-drift {
+      from {
+        transform: translate3d(-12px, -8px, 0) scale(0.96) rotate(-4deg);
+      }
+
+      to {
+        transform: translate3d(18px, 12px, 0) scale(1.05) rotate(5deg);
+      }
     }
 
     .starfield {
@@ -315,6 +380,18 @@
         padding: 14px;
       }
 
+      body::before {
+        width: 520px;
+        height: 420px;
+        left: -260px;
+      }
+
+      body::after {
+        width: 560px;
+        height: 460px;
+        right: -350px;
+      }
+
       main {
         padding: 22px;
       }
@@ -342,7 +419,10 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .star {
+      .star,
+      body,
+      body::before,
+      body::after {
         animation: none;
       }
     }
