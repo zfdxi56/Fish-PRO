@@ -189,13 +189,75 @@
     #result {
       margin-top: 22px;
       min-height: 82px;
-      padding: 18px;
+      padding: 20px;
       border: 1px solid rgba(102, 208, 199, 0.38);
-      border-radius: 8px;
-      background: rgba(3, 8, 18, 0.42);
-      color: var(--ink);
-      line-height: 1.7;
-      white-space: pre-wrap;
+      border-radius: 12px;
+      background: rgba(11, 15, 25, 0.75);
+      backdrop-filter: blur(8px);
+      color: rgba(248, 244, 232, 0.92);
+      line-height: 1.75;
+    }
+
+    .fortune-section {
+      margin: 0;
+      padding: 0;
+    }
+
+    .fortune-section + .fortune-section {
+      margin-top: 20px;
+    }
+
+    .fortune-title {
+      display: block;
+      margin: 0 0 6px;
+      color: #66d0c7;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .fortune-copy {
+      margin: 0;
+      color: rgba(241, 245, 249, 0.9);
+      font-size: 0.92rem;
+      line-height: 1.75;
+    }
+
+    .fortune-copy + .fortune-copy {
+      margin-top: 8px;
+    }
+
+    .fortune-copy strong {
+      color: #66d0c7;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .strategy-list {
+      display: grid;
+      gap: 8px;
+      margin: 8px 0 0;
+    }
+
+    .strategy-item {
+      margin: 0;
+      padding-left: 14px;
+      position: relative;
+      color: rgba(241, 245, 249, 0.9);
+      font-size: 0.92rem;
+      line-height: 1.75;
+    }
+
+    .strategy-item::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      color: #f1c96b;
+    }
+
+    .strategy-item strong {
+      color: #66d0c7;
+      font-weight: 800;
     }
 
     @media (max-width: 560px) {
@@ -409,6 +471,151 @@
       });
     }
 
+    function appendInlineMarkdown(container, text) {
+      const pattern = /\*\*(.*?)\*\*/g;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = pattern.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          container.append(document.createTextNode(text.slice(lastIndex, match.index)));
+        }
+
+        const strong = document.createElement('strong');
+        strong.textContent = match[1];
+        container.append(strong);
+        lastIndex = pattern.lastIndex;
+      }
+
+      if (lastIndex < text.length) {
+        container.append(document.createTextNode(text.slice(lastIndex)));
+      }
+    }
+
+    function splitStrategyLines(text) {
+      return text
+        .replace(/(?:[。\s]*)(策略[一二三四五六七八九十]+[：:]?)/g, '\n$1')
+        .split(/\n+/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+    }
+
+    function renderFortune(text) {
+      resultBox.replaceChildren();
+      const source = String(text || '').replace(/\r/g, '').trim();
+
+      if (!source) {
+        const empty = document.createElement('p');
+        empty.className = 'fortune-copy';
+        empty.textContent = '偽命師沒有收到星象回覆，請再試一次。';
+        resultBox.append(empty);
+        return;
+      }
+
+      const sections = [];
+      let currentSection = null;
+      const knownTitles = new Set(['星象診斷', '社畜今日預言', '躺平保命指南']);
+
+      source.split('\n').forEach((rawLine) => {
+        const line = rawLine.trim();
+        if (!line) {
+          return;
+        }
+
+        let heading = null;
+        let headingContent = '';
+        const knownHeading = line.match(/^(?:#{1,6}\s*)?(?:\*\*)?(星象診斷|社畜今日預言|躺平保命指南)(?:\*\*)?\s*[：:]?\s*(.*)$/);
+
+        if (knownHeading) {
+          heading = knownHeading[1];
+          headingContent = knownHeading[2].trim();
+        } else {
+          const markdownHeading = line.match(/^(?:#{1,6}\s*)?\*\*(.+?)\*\*\s*[：:]?\s*(.*)$/);
+          if (markdownHeading) {
+            heading = markdownHeading[1].replace(/[：:]$/, '').trim();
+            headingContent = markdownHeading[2].trim();
+          } else if (/^#{1,6}\s+/.test(line)) {
+            heading = line.replace(/^#{1,6}\s+/, '').replace(/[：:]$/, '').trim();
+          }
+        }
+
+        if (heading) {
+          currentSection = { title: heading, lines: [] };
+          sections.push(currentSection);
+          if (headingContent) {
+            currentSection.lines.push(headingContent);
+          }
+          return;
+        }
+
+        if (!currentSection) {
+          currentSection = { title: '', lines: [] };
+          sections.push(currentSection);
+        }
+
+        currentSection.lines.push(line);
+      });
+
+      sections.forEach((section) => {
+        const sectionElement = document.createElement('section');
+        sectionElement.className = 'fortune-section';
+
+        if (section.title) {
+          const title = document.createElement('h2');
+          title.className = 'fortune-title';
+          title.textContent = section.title;
+          sectionElement.append(title);
+        }
+
+        const strategyLines = [];
+        const proseLines = [];
+
+        section.lines.forEach((line) => {
+          const splitLines = splitStrategyLines(line);
+          splitLines.forEach((part) => {
+            if (/^策略[一二三四五六七八九十]+[：:]?/.test(part)) {
+              strategyLines.push(part);
+            } else {
+              proseLines.push(part);
+            }
+          });
+        });
+
+        proseLines.forEach((line) => {
+          const paragraph = document.createElement('p');
+          paragraph.className = 'fortune-copy';
+          appendInlineMarkdown(paragraph, line);
+          sectionElement.append(paragraph);
+        });
+
+        if (strategyLines.length) {
+          const list = document.createElement('div');
+          list.className = 'strategy-list';
+
+          strategyLines.forEach((line) => {
+            const item = document.createElement('p');
+            item.className = 'strategy-item';
+            const strategyMatch = line.match(/^(策略[一二三四五六七八九十]+)[：:]?\s*(.*)$/);
+
+            if (strategyMatch) {
+              const name = document.createElement('strong');
+              name.textContent = strategyMatch[1] + '：';
+              item.append(name);
+              item.append(document.createTextNode(strategyMatch[2] ? ' ' + strategyMatch[2] : ''));
+            } else {
+              appendInlineMarkdown(item, line);
+            }
+
+            list.append(item);
+          });
+
+          sectionElement.append(list);
+        }
+
+        resultBox.append(sectionElement);
+      });
+    }
+
     createRandomStars();
     renderRandomChoices();
     choiceGroups.forEach((group) => setupChoiceGroup(group.id));
@@ -416,7 +623,7 @@
 
     askButton.addEventListener('click', async () => {
       const sentence = makeSentence();
-      const questionForAi = '請用神秘又厭世的鹹魚偽命師口吻，依照這句摸魚咒語寫一篇約 250 至 350 個中文字的完整解讀：「' + sentence.text + '」。內容分成「星象診斷」、「社畜今日預言」和「躺平保命指南」三段，具體呼應咒語中的物品、動作與地點。風格要像在職場打滾多年、電量只剩 1% 的社會人：頹喪、耍廢、想下班但還得假裝在線；可以寫靈魂打卡下班、開會時內心原地打滾、待辦清單像永遠打不完的副本等荒謬情境，帶點自嘲和惡搞但不要人身攻擊。建議也要符合鹹魚求生哲學，例如先喝水、先喘口氣、把大任務切成小塊慢慢苟。最後提醒這是純娛樂占卜，不是真的預測。請只回覆解讀正文，不要重述指令。';
+      const questionForAi = '請用神秘又厭世的鹹魚偽命師口吻，依照這句摸魚咒語寫一篇約 250 至 350 個中文字的完整解讀：「' + sentence.text + '」。內容分成「星象診斷」、「社畜今日預言」和「躺平保命指南」三段，具體呼應咒語中的物品、動作與地點。風格要像在職場打滾多年、電量只剩 1% 的社會人：頹喪、耍廢、想下班但還得假裝在線；可以寫靈魂打卡下班、開會時內心原地打滾、待辦清單像永遠打不完的副本等荒謬情境，帶點自嘲和惡搞但不要人身攻擊。建議也要符合鹹魚求生哲學，例如先喝水、先喘口氣、把大任務切成小塊慢慢苟。躺平保命指南請使用「策略一：」、「策略二：」、「策略三：」三個獨立段落。小標題請使用「星象診斷：」、「社畜今日預言：」、「躺平保命指南：」格式。可用 **粗體** 強調重點。最後提醒這是純娛樂占卜，不是真的預測。請只回覆解讀正文，不要重述指令。';
 
       askButton.disabled = true;
       askButton.textContent = '星象排列中...';
@@ -429,9 +636,9 @@
           throw new Error(data.error || '發生未知錯誤');
         }
 
-        resultBox.textContent = data.reply;
+        renderFortune(data.reply);
       } catch (error) {
-        resultBox.textContent = '出錯了：' + error.message;
+        renderFortune('出錯了：' + error.message);
       }
 
       askButton.disabled = false;
