@@ -298,13 +298,6 @@
       opacity: 0.68;
     }
 
-    .privacy-note {
-      margin: 8px 0 0;
-      color: var(--muted);
-      font-size: 0.78rem;
-      text-align: center;
-    }
-
     #result {
       margin-top: 22px;
       min-height: 82px;
@@ -456,8 +449,6 @@
     </div>
 
     <button id="askButton">召喚鹹魚社畜占卜</button>
-    <p class="privacy-note">所選內容會傳送至雲端 AI；本頁不保存內容，後端僅保存用量計數，AI 服務可能依其政策處理請求。</p>
-
     <div id="result">你的職場頹喪運勢，將在這裡鹹魚翻身（或繼續躺平）。</div>
   </main>
 
@@ -647,10 +638,10 @@
     function makeAiQuestion(sentence) {
       const creativeDirection = chooseCreativeDirection();
 
-      return `請用繁體中文，以神秘又厭世、但不人身攻擊的鹹魚偽命師口吻，根據「${sentence.text}」寫約 250 至 350 個中文字的職場占卜。分成「星象診斷：」、「社畜今日預言：」、「躺平保命指南：」三段，具體呼應選到的物品、動作和地點；保命指南包含「策略一：」、「策略二：」、「策略三：」三個獨立段落，建議要務實、溫柔。這次專屬創作方向：${creativeDirection}。請把方向自然融入內容，不要直接照抄方向文字。每次都要換開場、比喻、事件細節和句型，避免制式套版或重複相同笑點；可以用 **粗體** 強調重點。結尾提醒這是純娛樂，不是真的預測。只回覆占卜正文。`;
+      return `本次創作切角：${creativeDirection}。自然融入內容，避免套版。`;
     }
 
-    function askByJsonp(question) {
+    function askByJsonp(question, tool) {
       return new Promise((resolve, reject) => {
         const callbackName = 'fishFortuneCallback_' + Date.now() + '_' + Math.random().toString(36).slice(2);
         const script = document.createElement('script');
@@ -667,6 +658,7 @@
         }
 
         url.searchParams.set('question', question);
+        url.searchParams.set('tool', tool);
         url.searchParams.set('callback', callbackName);
 
         window[callbackName] = (data) => {
@@ -843,7 +835,8 @@
       renderFortune('偽命師正在觀測你的摸魚星軌...');
 
       try {
-        const data = await askByJsonp(makeAiQuestion(sentence));
+        const tool = [sentence.item, sentence.verb, sentence.place].join('｜');
+        const data = await askByJsonp(makeAiQuestion(sentence), tool);
 
         if (!data || !data.ok) {
           throw new Error(data && data.error ? data.error : 'AI 暫時沒有回覆，請稍後再試');
