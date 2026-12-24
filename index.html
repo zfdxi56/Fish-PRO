@@ -22,9 +22,6 @@
   <meta name="twitter:title" content="AI 鹹魚偽命師" />
   <meta name="twitter:description" content="點選名詞、動詞、地點，組成今日摸魚咒語。讓鹹魚偽命師替你解讀上班氣場：人還在公司，靈魂早已躺平打滾。" />
   <meta name="twitter:image" content="https://zfdxi56.github.io/Fish-PRO/og-cover-v3.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       color-scheme: dark;
@@ -301,6 +298,13 @@
       opacity: 0.68;
     }
 
+    .privacy-note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
     #result {
       margin-top: 22px;
       min-height: 82px;
@@ -452,13 +456,13 @@
     </div>
 
     <button id="askButton">召喚鹹魚社畜占卜</button>
+    <p class="privacy-note">所選內容會傳送至雲端 AI；本頁不保存內容，後端僅保存用量計數，AI 服務可能依其政策處理請求。</p>
 
     <div id="result">你的職場頹喪運勢，將在這裡鹹魚翻身（或繼續躺平）。</div>
   </main>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbw5qaxijEvsG73Zqcq9jJC5E-OgH6Dr5h-XXzVp8ZBNjy3wtCWeufUDKp11flzHMpvDng/exec';
-
     const askButton = document.querySelector('#askButton');
     const resultBox = document.querySelector('#result');
     const sentencePreview = document.querySelector('#sentencePreview');
@@ -622,25 +626,58 @@
       updateSentencePreview();
     }
 
+    let previousCreativeDirection = '';
+
+    function chooseCreativeDirection() {
+      const directions = [
+        '用懸疑片辦案的方式追查今日電量失蹤案',
+        '把辦公室寫成荒謬的星際探險，讓地點成為關鍵線索',
+        '用遊戲任務與意外支線描寫今天的職場遭遇',
+        '像自然觀察紀錄片一樣冷靜旁白社畜的生存習性',
+        '用一本正經的新聞播報口吻報導小事如何變成宇宙大事',
+        '從一段出乎意料的內心獨白切入，最後溫柔收尾',
+        '用時間循環或命運反轉的小故事呈現今天的摸魚氣場',
+        '讓一件日常辦公室物品擔任吐槽旁白，帶出意外笑點'
+      ];
+      const availableDirections = directions.filter((direction) => direction !== previousCreativeDirection);
+      previousCreativeDirection = availableDirections[Math.floor(Math.random() * availableDirections.length)];
+      return previousCreativeDirection;
+    }
+
+    function makeAiQuestion(sentence) {
+      const creativeDirection = chooseCreativeDirection();
+
+      return `請用繁體中文，以神秘又厭世、但不人身攻擊的鹹魚偽命師口吻，根據「${sentence.text}」寫約 250 至 350 個中文字的職場占卜。分成「星象診斷：」、「社畜今日預言：」、「躺平保命指南：」三段，具體呼應選到的物品、動作和地點；保命指南包含「策略一：」、「策略二：」、「策略三：」三個獨立段落，建議要務實、溫柔。這次專屬創作方向：${creativeDirection}。請把方向自然融入內容，不要直接照抄方向文字。每次都要換開場、比喻、事件細節和句型，避免制式套版或重複相同笑點；可以用 **粗體** 強調重點。結尾提醒這是純娛樂，不是真的預測。只回覆占卜正文。`;
+    }
+
     function askByJsonp(question) {
       return new Promise((resolve, reject) => {
-        const callbackName = 'fishFortuneCallback_' + Date.now();
+        const callbackName = 'fishFortuneCallback_' + Date.now() + '_' + Math.random().toString(36).slice(2);
         const script = document.createElement('script');
         const url = new URL(API_URL);
+        const timeoutId = window.setTimeout(() => {
+          cleanup();
+          reject(new Error('AI 回覆逾時，請稍後再試'));
+        }, 45000);
+
+        function cleanup() {
+          window.clearTimeout(timeoutId);
+          script.remove();
+          delete window[callbackName];
+        }
 
         url.searchParams.set('question', question);
         url.searchParams.set('callback', callbackName);
 
         window[callbackName] = (data) => {
+          cleanup();
           resolve(data);
-          script.remove();
-          delete window[callbackName];
         };
 
+        script.referrerPolicy = 'no-referrer';
         script.onerror = () => {
-          reject(new Error('連不到 Apps Script，請確認網址和部署權限'));
-          script.remove();
-          delete window[callbackName];
+          cleanup();
+          reject(new Error('連不到 Apps Script，請確認部署網址與「任何人」存取權限'));
         };
 
         script.src = url.toString();
@@ -801,26 +838,24 @@
 
     askButton.addEventListener('click', async () => {
       const sentence = makeSentence();
-      const questionForAi = '請用神秘又厭世的鹹魚偽命師口吻，依照這句摸魚咒語寫一篇約 250 至 350 個中文字的完整解讀：「' + sentence.text + '」。內容分成「星象診斷」、「社畜今日預言」和「躺平保命指南」三段，具體呼應咒語中的物品、動作與地點。風格要像在職場打滾多年、電量只剩 1% 的社會人：頹喪、耍廢、想下班但還得假裝在線；可以寫靈魂打卡下班、開會時內心原地打滾、待辦清單像永遠打不完的副本等荒謬情境，帶點自嘲和惡搞但不要人身攻擊。建議也要符合鹹魚求生哲學，例如先喝水、先喘口氣、把大任務切成小塊慢慢苟。躺平保命指南請使用「策略一：」、「策略二：」、「策略三：」三個獨立段落。小標題請使用「星象診斷：」、「社畜今日預言：」、「躺平保命指南：」格式。可用 **粗體** 強調重點。最後提醒這是純娛樂占卜，不是真的預測。請只回覆解讀正文，不要重述指令。';
-
       askButton.disabled = true;
       askButton.textContent = '正在感應你的社畜磁場...';
       renderFortune('偽命師正在觀測你的摸魚星軌...');
 
       try {
-        const data = await askByJsonp(questionForAi);
+        const data = await askByJsonp(makeAiQuestion(sentence));
 
-        if (!data.ok) {
-          throw new Error(data.error || '發生未知錯誤');
+        if (!data || !data.ok) {
+          throw new Error(data && data.error ? data.error : 'AI 暫時沒有回覆，請稍後再試');
         }
 
         renderFortune(data.reply);
       } catch (error) {
         renderFortune('出錯了：' + error.message);
+      } finally {
+        askButton.disabled = false;
+        askButton.textContent = '召喚鹹魚社畜占卜';
       }
-
-      askButton.disabled = false;
-      askButton.textContent = '召喚鹹魚社畜占卜';
     });
   </script>
 </body>
