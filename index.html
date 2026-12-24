@@ -708,7 +708,12 @@
 
     function renderFortune(text) {
       resultBox.replaceChildren();
-      const source = String(text || '').replace(/\r/g, '').trim();
+      // 先移除 AI 的粗體標記，避免拆分標題與策略時留下半組星號。
+      const source = String(text || '')
+        .replace(/\r/g, '')
+        .replace(/\*{2,}/g, '')
+        .replace(/^\s*[-*•]\s+(?=策略[一二三四五六七八九十]+)/gm, '')
+        .trim();
 
       if (!source) {
         const empty = document.createElement('p');
